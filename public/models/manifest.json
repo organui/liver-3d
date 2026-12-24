@@ -56,8 +56,8 @@
   },
   "runtime": {
     "file": "liver.glb",
-    "bytes": 5579432,
-    "sha256": "4059e94f415a765273e2f095c5fd2c68edbb761c932dfa9460f9893ee5b0decb"
+    "bytes": 1012272,
+    "sha256": "f5223f1e7594f76923dd6e051e5d100ee4e4c810fa1898f415f9f2155d3a9b03"
   },
   "structures": [
     {

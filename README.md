@@ -45,7 +45,7 @@ Seven selectable groups: **liver surface, gallbladder, portal vein, hepatic vein
 
 ## Models, attribution, and review
 
-The 5.6 MB GLB contains 77 selected elements from BodyParts3D 4.0. It ships in ordinary Git; the 136 MiB raw archive stays in ignored `.asset-cache/`.
+The 1.0 MB meshopt-compressed GLB (`bun run compress:model`) contains 77 selected elements from BodyParts3D 4.0. It ships in ordinary Git; the 136 MiB raw archive stays in ignored `.asset-cache/`.
 
 **BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.** The [current official archive license](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) grants CC BY 4.0. Original mesh comments retain an older CC BY-SA 2.1 Japan notice; that discrepancy, source snapshots, exact identifiers, checksums, coordinate transform, and regeneration steps are documented in [model provenance](docs/MODEL_PROVENANCE.md). Runtime assets retain their [separate model license](public/models/LICENSE.txt); rendered screenshots retain model attribution.
 

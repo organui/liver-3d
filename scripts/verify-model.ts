@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { NodeIO } from "@gltf-transform/core";
 import { structures } from "../src/anatomy";
 import manifest from "../public/models/manifest.json";
+import { readCompressed } from "./compress-model";
 const bytes = new Uint8Array(
   await Bun.file("public/models/liver.glb").arrayBuffer(),
 );
@@ -12,7 +12,7 @@ assert(
   createHash("sha256").update(bytes).digest("hex") === manifest.runtime.sha256,
   "Runtime checksum mismatch",
 );
-const doc = await new NodeIO().readBinary(bytes),
+const doc = await readCompressed(bytes),
   nodes = doc.getRoot().listNodes(),
   owned = new Set<string>();
 assert(nodes.length === structures.length, "Incorrect group count");
