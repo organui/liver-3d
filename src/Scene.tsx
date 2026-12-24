@@ -1,4 +1,5 @@
 import { pickVisibleMesh } from "./picking";
+import { bakeTransform } from "./bake-transform";
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
@@ -15,6 +16,13 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { structures, type StructureId, type ViewName } from "./anatomy";
 import { fitDistance, framingCenter, surfacePoints } from "./framing";
+
+// The model is meshopt-compressed. Its decoder (about 8 KB gzipped, WebAssembly
+// inline) is imported when a model loads rather than with the page.
+const meshoptDecoder = () =>
+  import("three/addons/libs/meshopt_decoder.module.js").then(
+    (module) => module.MeshoptDecoder,
+  );
 export type Command = {
   serial: number;
   type: "view" | "zoom" | "rotate";
@@ -210,20 +218,25 @@ function Anatomy(props: Props) {
         bytes.set(chunk, offset);
         offset += chunk.length;
       }
-      const data = await new GLTFLoader().parseAsync(bytes.buffer, "");
+      const data = await new GLTFLoader()
+        .setMeshoptDecoder(await meshoptDecoder())
+        .parseAsync(bytes.buffer, "");
       owned = data.scene;
       const meshes: Part[] = [];
       data.scene.traverse((o) => {
         if (o instanceof Mesh) {
           const id =
             o.userData.structureId ?? o.parent?.userData.structureId ?? o.name;
-          if (structures.some((s) => s.id === id))
+          if (structures.some((s) => s.id === id)) {
+            // Parts render this geometry on its own, so bake in the node
+            // transform that the compressed model's quantization relies on.
+            o.geometry = bakeTransform(o);
             meshes.push({
               id,
               geometry: o.geometry,
-              // Parts render their raw geometry, so sample it untransformed.
               points: surfacePoints(new Mesh(o.geometry)),
             });
+          }
         }
       });
       if (meshes.length !== structures.length)
